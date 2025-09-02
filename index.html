@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sohpia's Guestbook</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #F5F5F0 0%, #FAFAF8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #1A1A1A;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4A4A4A;
+            font-weight: 400;
+            font-size: 15px;
+            letter-spacing: 0.3px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1.5px solid #E8E8E6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            appearance: none;
+            -webkit-appearance: none;
+            background: #FAFAFA;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2E3E4E;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(46, 62, 78, 0.06);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: #2E3E4E;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:hover {
+            background: #1F2937;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(46, 62, 78, 0.2);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 400;
+            display: none;
+            letter-spacing: 0.3px;
+        }
+
+        .status.success {
+            background: #F0F9F4;
+            color: #1B5E3F;
+            display: block;
+            border: 1px solid #D4EDDA;
+        }
+
+        .status.error {
+            background: #FEF2F2;
+            color: #991B1B;
+            display: block;
+            border: 1px solid #FECACA;
+        }
+
+        .required {
+            color: #DC6B5D;
+            font-weight: 300;
+        }
+
+        input::placeholder {
+            color: #B8B8B6;
+            font-style: italic;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sophia's Guestbook</h1>
+        <form id="signupForm">
+            <div class="form-group">
+                <label for="name">Name <span class="required">*</span></label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email <span class="required">*</span></label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="zipcode">Zip code <span class="required">*</span></label>
+                <input type="text" id="zipcode" name="zipcode" required>
+            </div>
+
+            <div class="form-group">
+                <label for="home">Where are you from (if not Santa Barbara)?</label>
+                <input type="text" id="home" name="home" placeholder="optional">
+            </div>
+
+            <div class="form-group">
+                <label for="discoverySource">For newcomers, how did you hear about this event?</label>
+                <input type="text" id="discoverySource" name="discoverySource" placeholder="optional">
+            </div>
+
+            <button type="submit" id="submitBtn">Submit</button>
+
+            <div id="status" class="status"></div>
+        </form>
+    </div>
+
+    <script>
+        const SCRIPT_URL = ''
+
+        const form = document.getElementById('signupForm')
+        const submitBtn = document.getElementById('submitBtn')
+        const statusDiv = document.getElementById('status')
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault()
+
+            // Disable button and show loading state
+            submitBtn.disabled = true
+            submitBtn.textContent = 'Submitting...'
+            statusDiv.className = 'status'
+
+            // Get form data
+            const formData = new FormData(form)
+            const data = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                home: formData.get('home') || '',
+                zipcode: formData.get('zipcode') || '',
+                discoverySource: formData.get('discoverySource') || '',
+                timestamp: new Date().toISOString()
+            }
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                })
+
+                // With no-cors, we can't read the response, so we assume success
+                statusDiv.textContent = '✓ Successfully submitted!'
+                statusDiv.className = 'status success'
+
+                // Reset form
+                form.reset()
+
+                // Hide success message after 3 seconds
+                setTimeout(() => {
+                    statusDiv.className = 'status'
+                }, 3000)
+
+            } catch (error) {
+                statusDiv.textContent = '✗ Error submitting form. Please try again.'
+                statusDiv.className = 'status error'
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false
+                submitBtn.textContent = 'Submit'
+            }
+        })
+    </script>
+</body>
+</html>
